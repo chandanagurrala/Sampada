@@ -28,8 +28,3 @@ User opens a trading site (like TradingView).
 Extension reads the chart data & indicators.
 
 NLP engine explains signals: e.g. “RSI is high – stock may be overbought” instead of “RSI: 78”.
-
-Shows simplified graphs + plain text next to the chart
-├── extension/
-│   ├── manifest.json         # Browser extension config
-│   ├── content.js            # Injects script into trading sit
