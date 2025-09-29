@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Stock Technical Analysis</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .signal-buy { @apply text-green-600 bg-green-50 border-green-200; }
+        .signal-sell { @apply text-red-600 bg-red-50 border-red-200; }
+        .signal-hold { @apply text-yellow-600 bg-yellow-50 border-yellow-200; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-6xl mx-auto p-6 bg-white">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">📊 Advanced Stock Technical Analysis</h1>
+            <p class="text-gray-600">Professional charts and signals made simple</p>
+        </div>
+
+        <!-- Stock Input Section -->
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Select Popular Stock:</label>
+                <select id="stockSelect" class="w-full border border-gray-300 rounded-lg px-4 py-2 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="AAPL">Apple (AAPL)</option>
+                    <option value="TSLA">Tesla (TSLA)</option>
+                    <option value="MSFT">Microsoft (MSFT)</option>
+                    <option value="NVDA">NVIDIA (NVDA)</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Or Enter Custom Stock:</label>
+                <div class="flex gap-2">
+                    <input type="text" id="customStock" placeholder="Enter symbol (e.g., GOOGL)" class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button onclick="analyzeCustomStock()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                        🔍 Analyze
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Overview -->
+        <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 id="stockSymbol" class="text-3xl font-bold text-gray-800">AAPL</h2>
+                    <p id="stockName" class="text-gray-600">Apple Inc.</p>
+                </div>
+                <div class="text-right">
+                    <div id="stockPrice" class="text-4xl font-bold text-gray-800">$185.50</div>
+                    <div id="stockChange" class="flex items-center gap-2 justify-end text-green-600">
+                        <span class="text-lg font-medium">+2.30 (+1.26%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Signal -->
+            <div id="overallSignal" class="rounded-lg p-4 border-2 signal-buy">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">✅</span>
+                    <div>
+                        <span class="text-2xl font-bold">Overall Signal: BUY</span>
+                        <div class="text-lg">Confidence: 84%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indicator Selection -->
+        <div class="mb-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Select Technical Indicator:</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button onclick="selectIndicator('candlestick')" class="indicator-btn p-4 rounded-lg border-2 border-blue-500 bg-blue-50 text-blue-700 transition-all" data-indicator="candlestick">
+                    <div class="text-2xl mb-2">🕯️</div>
+                    <div class="font-semibold">Candlestick Charts</div>
+                    <div class="text-sm text-gray-600">Price Movement Patterns</div>
+                </button>
+                <button onclick="selectIndicator('rsi')" class="indicator-btn p-4 rounded-lg border-2 border-gray-200 hover:border-gray-300 transition-all" data-indicator="rsi">
+                    <div class="text-2xl mb-2">⚡</div>
+                    <div class="font-semibold">RSI</div>
+                    <div class="text-sm text-gray-600">Momentum Oscillator</div>
+                </button>
+                <button onclick="selectIndicator('macd')" class="indicator-btn p-4 rounded-lg border-2 border-gray-200 hover:border-gray-300 transition-all" data-indicator="macd">
+                    <div class="text-2xl mb-2">📈</div>
+                    <div class="font-semibold">MACD</div>
+                    <div class="text-sm text-gray-600">Trend Following</div>
+                </button>
+                <button onclick="selectIndicator('bollingerbands')" class="indicator-btn p-4 rounded-lg border-2 border-gray-200 hover:border-gray-300 transition-all" data-indicator="bollingerbands">
+                    <div class="text-2xl mb-2">📊</div>
+                    <div class="font-semibold">Bollinger Bands</div>
+                    <div class="text-sm text-gray-600">Volatility Bands</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chart Display -->
+        <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-2xl">📊</span>
+                <h3 id="chartTitle" class="text-xl font-bold text-gray-800">Candlestick Charts Chart</h3>
+            </div>
+            <div class="mb-4">
+                <p id="chartDescription" class="text-gray-600">Shows daily price action with open, high, low, close patterns</p>
+            </div>
+            <div class="h-96">
+                <canvas id="mainChart" width="800" height="400"></canvas>
+            </div>
+        </div>
+
+        <!-- Signal Analysis Table -->
+        <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">📋 Signal Analysis Table</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-200">
+                            <th class="text-left p-3">Indicator</th>
+                            <th class="text-left p-3">Signal</th>
+                            <th class="text-left p-3">Score</th>
+                            <th class="text-left p-3">Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody id="signalTableBody">
+                        <!-- Table rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Trading Guide -->
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+                <h4 class="text-lg font-bold text-green-800 mb-3">🟢 Buy Signals (70%+)</h4>
+                <ul class="space-y-2 text-sm text-green-700">
+                    <li>• <strong>Candlestick:</strong> Bullish patterns (hammer, engulfing)</li>
+                    <li>• <strong>RSI:</strong> 30-70 range with upward momentum</li>
+                    <li>• <strong>MACD:</strong> Line above signal line</li>
+                    <li>• <strong>Bollinger:</strong> Price near lower band</li>
+                </ul>
+            </div>
+            
+            <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+                <h4 class="text-lg font-bold text-red-800 mb-3">🔴 Sell Signals (30%-)</h4>
+                <ul class="space-y-2 text-sm text-red-700">
+                    <li>• <strong>Candlestick:</strong> Bearish patterns (shooting star, harami)</li>
+                    <li>• <strong>RSI:</strong> Above 70 (overbought)</li>
+                    <li>• <strong>MACD:</strong> Line below signal line</li>
+                    <li>• <strong>Bollinger:</strong> Price above upper band</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <p class="text-sm text-yellow-800">
+                ⚠️ <strong>Educational Tool:</strong> This analysis is for educational purposes only. Charts use simulated data. Always do your own research and consult with a financial advisor before making investment decisions.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentStock = 'AAPL';
+        let selectedIndicator = 'candlestick';
+        let currentChart = null;
+
+        // Stock database
+        const stockDatabase = {
+            'AAPL': {
+                name: 'Apple Inc.',
+                price: 185.50,
+                change: 2.30,
+                changePercent: 1.26,
+                signals: {
+                    candlestick: { score: 96, signal: 'BUY', reason: 'Strong bullish engulfing pattern' },
+                    rsi: { score: 78, signal: 'BUY', reason: 'RSI at 65 - bullish momentum' },
+                    macd: { score: 88, signal: 'BUY', reason: 'MACD line above signal line' },
+                    bollingerbands: { score: 72, signal: 'BUY', reason: 'Price near lower band - oversold' }
+                },
+                overall: { score: 84, signal: 'BUY' }
+            },
+            'TSLA': {
+                name: 'Tesla Inc.',
+                price: 248.75,
+                change: -8.45,
+                changePercent: -3.29,
+                signals: {
+                    candlestick: { score: 25, signal: 'SELL', reason: 'Bearish harami pattern' },
+                    rsi: { score: 35, signal: 'SELL', reason: 'RSI at 25 - oversold but falling' },
+                    macd: { score: 30, signal: 'SELL', reason: 'MACD below signal line' },
+                    bollingerbands: { score: 40, signal: 'HOLD', reason: 'Price in middle of bands' }
+                },
+                overall: { score: 32, signal: 'SELL' }
+            },
+            'MSFT': {
+                name: 'Microsoft Corporation',
+                price: 420.15,
+                change: 5.80,
+                changePercent: 1.40,
+                signals: {
+                    candlestick: { score: 65, signal: 'HOLD', reason: 'Doji pattern - indecision' },
+                    rsi: { score: 55, signal: 'HOLD', reason: 'RSI at 55 - neutral zone' },
+                    macd: { score: 70, signal: 'BUY', reason: 'MACD trending upward' },
+                    bollingerbands: { score: 58, signal: 'HOLD', reason: 'Price at middle band' }
+                },
+                overall: { score: 62, signal: 'HOLD' }
+            },
+            'NVDA': {
+                name: 'NVIDIA Corporation',
+                price: 875.20,
+                change: 15.60,
+                changePercent: 1.82,
+                signals: {
+                    candlestick: { score: 91, signal: 'BUY', reason: 'Strong hammer pattern' },
+                    rsi: { score: 82, signal: 'BUY', reason: 'RSI at 68 - strong momentum' },
+                    macd: { score: 85, signal: 'BUY', reason: 'MACD histogram increasing' },
+                    bollingerbands: { score: 75, signal: 'BUY', reason: 'Price breaking upper band' }
+                },
+                overall: { score: 83, signal: 'BUY' }
+            }
+        };
+
+        // Generate mock data functions
+        function generatePriceData(basePrice, volatility = 0.02) {
+            const data = [];
+            let price = basePrice;
+            for (let i = 0; i < 30; i++) {
+                const change = (Math.random() - 0.5) * volatility * price;
+                price += change;
+                data.push({
+                    day: i + 1,
+                    price: parseFloat(price.toFixed(2)),
+                    high: parseFloat((price + Math.random() * 0.01 * price).toFixed(2)),
+                    low: parseFloat((price - Math.random() * 0.01 * price).toFixed(2))
+                });
+            }
+            return data;
+        }
+
+        function generateRSIData() {
+            const data = [];
+            for (let i = 0; i < 30; i++) {
+                data.push({
+                    day: i + 1,
+                    rsi: Math.random() * 100,
+                    overbought: 70,
+                    oversold: 30
+                });
+            }
+            return data;
+        }
+
+        function generateMACDData() {
+            const data = [];
+            for (let i = 0; i < 30; i++) {
+                const macd = (Math.random() - 0.5) * 10;
+                data.push({
+                    day: i + 1,
+                    macd: parseFloat(macd.toFixed(2)),
+                    signal: parseFloat((macd * 0.8).toFixed(2)),
+                    histogram: parseFloat((macd * 0.2).toFixed(2))
+                });
+            }
+            return data;
+        }
+
+        function generateBollingerData(basePrice) {
+            const data = [];
+            for (let i = 0; i < 30; i++) {
+                const price = basePrice + (Math.random() - 0.5) * 50;
+                data.push({
+                    day: i + 1,
+                    price: price,
+                    upperBand: price + Math.random() * 20 + 10,
+                    lowerBand: price - Math.random() * 20 - 10,
+                    middleBand: price
+                });
+            }
+            return data;
+        }
+
+        // Update stock display
+        function updateStockDisplay() {
+            const stock = stockDatabase[currentStock];
+            if (!stock) return;
+
+            document.getElementById('stockSymbol').textContent = currentStock;
+            document.getElementById('stockName').textContent = stock.name;
+            document.getElementById('stockPrice').textContent = `$${stock.price}`;
+            
+            const changeEl = document.getElementById('stockChange');
+            const changeText = `${stock.change >= 0 ? '+' : ''}${stock.change} (${stock.changePercent.toFixed(2)}%)`;
+            changeEl.innerHTML = `<span class="text-lg font-medium">${changeText}</span>`;
+            changeEl.className = `flex items-center gap-2 justify-end ${stock.change >= 0 ? 'text-green-600' : 'text-red-600'}`;
+
+            // Update overall signal
+            const overallEl = document.getElementById('overallSignal');
+            const signalIcon = stock.overall.signal === 'BUY' ? '✅' : stock.overall.signal === 'SELL' ? '❌' : '⚠️';
+            const signalClass = `signal-${stock.overall.signal.toLowerCase()}`;
+            overallEl.className = `rounded-lg p-4 border-2 ${signalClass}`;
+            overallEl.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">${signalIcon}</span>
+                    <div>
+                        <span class="text-2xl font-bold">Overall Signal: ${stock.overall.signal}</span>
+                        <div class="text-lg">Confidence: ${stock.overall.score}%</div>
+                    </div>
+                </div>
+            `;
+
+            updateSignalTable();
+        }
+
+        // Update signal table
+        function updateSignalTable() {
+            const stock = stockDatabase[currentStock];
+            if (!stock) return;
+
+            const indicators = [
+                { id: 'candlestick', name: 'Candlestick Charts', icon: '🕯️' },
+                { id: 'rsi', name: 'RSI', icon: '⚡' },
+                { id: 'macd', name: 'MACD', icon: '📈' },
+                { id: 'bollingerbands', name: 'Bollinger Bands', icon: '📊' }
+            ];
+
+            const tbody = document.getElementById('signalTableBody');
+            tbody.innerHTML = indicators.map(indicator => {
+                const signal = stock.signals[indicator.id];
+                const signalIcon = signal.signal === 'BUY' ? '✅' : signal.signal === 'SELL' ? '❌' : '⚠️';
+                const signalClass = `signal-${signal.signal.toLowerCase()}`;
+                const barColor = signal.signal === 'BUY' ? 'bg-green-500' : signal.signal === 'SELL' ? 'bg-red-500' : 'bg-yellow-500';
+                
+                return `
+                    <tr class="border-b border-gray-100">
+                        <td class="p-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">${indicator.icon}</span>
+                                <span class="font-medium">${indicator.name}</span>
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium border-2 ${signalClass}">
+                                <span>${signalIcon}</span>
+                                ${signal.signal}
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-20 bg-gray-200 rounded-full h-2">
+                                    <div class="h-2 rounded-full ${barColor}" style="width: ${signal.score}%"></div>
+                                </div>
+                                <span class="font-medium">${signal.score}%</span>
+                            </div>
+                        </td>
+                        <td class="p-3 text-gray-600">${signal.reason}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Create chart
+        function createChart(type) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            const stock = stockDatabase[currentStock];
+            let chartData, chartOptions;
+
+            switch(type) {
+                case 'candlestick':
+                    const priceData = generatePriceData(stock.price);
+                    chartData = {
+                        labels: priceData.map(d => `Day ${d.day}`),
+                        datasets: [
+                            {
+                                label: 'High',
+                                data: priceData.map(d => d.high),
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                fill: false
+                            },
+                            {
+                                label: 'Low',
+                                data: priceData.map(d => d.low),
+                                borderColor: '#ef4444',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                fill: false
+                            },
+                            {
+                                label: 'Close',
+                                data: priceData.map(d => d.price),
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                fill: false
+                            }
+                        ]
+                    };
+                    chartOptions = {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Price Movement'
+                            }
+                        }
+                    };
+                    break;
+
+                case 'rsi':
+                    const rsiData = generateRSIData();
+                    chartData = {
+                        labels: rsiData.map(d => `Day ${d.day}`),
+                        datasets: [
+                            {
+                                label: 'RSI',
+                                data: rsiData.map(d => d.rsi),
+                                borderColor: '#8b5cf6',
+                                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                                borderWidth: 3,
+                                fill: false
+                            },
+                            {
+                                label: 'Overbought (70)',
+                                data: Array(30).fill(70),
+                                borderColor: '#ef4444',
+                                borderDash: [5, 5],
+                                fill: false
+                            },
+                            {
+                                label: 'Oversold (30)',
+                                data: Array(30).fill(30),
+                                borderColor: '#10b981',
+                                borderDash: [5, 5],
+                                fill: false
+                            }
+                        ]
+                    };
+                    chartOptions = {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 100
+                            }
+                        }
+                    };
+                    break;
+
+                case 'macd':
+                    const macdData = generateMACDData();
+                    chartData = {
+                        labels: macdData.map(d => `Day ${d.day}`),
+                        datasets: [
+                            {
+                                label: 'MACD Line',
+                                data: macdData.map(d => d.macd),
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                fill: false,
+                                type: 'line'
+                            },
+                            {
+                                label: 'Signal Line',
+                                data: macdData.map(d => d.signal),
+                                borderColor: '#ef4444',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                borderWidth: 2,
+                                fill: false,
+                                type: 'line'
+                            },
+                            {
+                                label: 'Histogram',
+                                data: macdData.map(d => d.histogram),
+                                backgroundColor: '#10b981',
+                                type: 'bar'
+                            }
+                        ]
+                    };
+                    chartOptions = {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    };
+                    break;
+
+                case 'bollingerbands':
+                    const bollingerData = generateBollingerData(stock.price);
+                    chartData = {
+                        labels: bollingerData.map(d => `Day ${d.day}`),
+                        datasets: [
+                            {
+                                label: 'Upper Band',
+                                data: bollingerData.map(d => d.upperBand),
+                                borderColor: '#ef4444',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                fill: '+1'
+                            },
+                            {
+                                label: 'Lower Band',
+                                data: bollingerData.map(d => d.lowerBand),
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                fill: false
+                            },
+                            {
+                                label: 'Price',
+                                data: bollingerData.map(d => d.price),
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                fill: false
+                            },
+                            {
+                                label: 'Middle Band',
+                                data: bollingerData.map(d => d.middleBand),
+                                borderColor: '#6b7280',
+                                borderDash: [5, 5],
+                                fill: false
+                            }
+                        ]
+                    };
+                    chartOptions = {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    };
+                    break;
+            }
+
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: chartData,
+                options: chartOptions
+            });
+        }
+
+        // Select indicator
+        function selectIndicator(indicator) {
+            selectedIndicator = indicator;
+            
+            // Update button styles
+            document.querySelectorAll('.indicator-btn').forEach(btn => {
+                if (btn.dataset.indicator === indicator) {
+                    btn.className = 'indicator-btn p-4 rounded-lg border-2 border-blue-500 bg-blue-50 text-blue-700 transition-all';
+                } else {
+                    btn.className = 'indicator-btn p-4 rounded-lg border-2 border-gray-200 hover:border-gray-300 transition-all';
+                }
+            });
+
+            // Update chart title and description
+            const indicators = {
+                candlestick: { name: 'Candlestick Charts', desc: 'Shows daily price action with open, high, low, close patterns' },
+                rsi: { name: 'RSI', desc: 'Measures if stock is overbought (>70) or oversold (<30)' },
+                macd: { name: 'MACD', desc: 'Shows relationship between two moving averages' },
+                bollingerbands: { name: 'Bollinger Bands', desc: 'Shows price range with upper and lower boundaries' }
+            };
+
+            document.getElementById('chartTitle').textContent = `${indicators[indicator].name} Chart`;
+            document.getElementById('chartDescription').textContent = indicators[indicator].desc;
+
+            createChart(indicator);
+        }
+
+        // Analyze custom stock
+        function analyzeCustomStock() {
+            const customStockInput = document.getElementById('customStock');
+            const symbol = customStockInput.value.toUpperCase().trim();
+            
+            if (!symbol) return;
+
+            if (!stockDatabase[symbol]) {
+                // Generate random data for custom stock
+                const basePrice = Math.random() * 500 + 50;
+                stockDatabase[symbol] = {
+                    name: `${symbol} Corporation`,
+                    price: parseFloat(basePrice.toFixed(2)),
+                    change: parseFloat(((Math.random() - 0.5) * 20).toFixed(2)),
+                    changePercent: parseFloat(((Math.random() - 0.5) * 10).toFixed(2)),
+                    signals: {
+                        candlestick: { score: Math.floor(Math.random() * 100), signal: ['BUY', 'SELL', 'HOLD'][Math.floor(Math.random() * 3)], reason: 'Random pattern detected' },
+                        rsi: { score: Math.floor(Math.random() * 100), signal: ['BUY', 'SELL', 'HOLD'][Math.floor(Math.random() * 3)], reason: 'RSI analysis complete' },
+                        macd: { score: Math.floor(Math.random() * 100), signal: ['BUY', 'SELL', 'HOLD'][Math.floor(Math.random() * 3)], reason: 'MACD trend identified' },
+                        bollingerbands: { score: Math.floor(Math.random() * 100), signal: ['BUY', 'SELL', 'HOLD'][Math.floor(Math.random() * 3)], reason: 'Band analysis complete' }
+                    },
+                    overall: { score: Math.floor(Math.random() * 100), signal: ['BUY', 'SELL', 'HOLD'][Math.floor(Math.random() * 3)] }
+                };
+            }
+
+            currentStock = symbol;
+            document.getElementById('stockSelect').value = '';
+            customStockInput.value = '';
+            updateStockDisplay();
+            createChart(selectedIndicator);
+        }
+
+        // Event listeners
+        document.getElementById('stockSelect').addEventListener('change', function() {
+            currentStock = this.value;
+            updateStockDisplay();
+            createChart(selectedIndicator);
+        });
+
+        document.getElementById('customStock').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                analyzeCustomStock();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStockDisplay();
+            createChart(selectedIndicator);
+        });
+    </script>
+</body>
+</html>

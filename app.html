@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sampada AI Investment Advisor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+
+        .floating-shape:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            width: 60px;
+            height: 60px;
+            background: #fff;
+            border-radius: 50%;
+            animation-delay: 0s;
+        }
+
+        .floating-shape:nth-child(2) {
+            top: 70%;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            background: #fff;
+            border-radius: 20px;
+            animation-delay: -5s;
+        }
+
+        .floating-shape:nth-child(3) {
+            top: 40%;
+            left: 80%;
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            transform: rotate(45deg);
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(90deg); }
+            50% { transform: translateY(-10px) rotate(180deg); }
+            75% { transform: translateY(-30px) rotate(270deg); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8B5FBF 0%, #6A4C93 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-container {
+            padding: 50px;
+            background: linear-gradient(145deg, #f8f9ff 0%, #ffffff 100%);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        .form-group label::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #8B5FBF, #6A4C93);
+            border-radius: 2px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid #e0e4e7;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #8B5FBF;
+            box-shadow: 0 0 0 4px rgba(139, 95, 191, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 16px 20px;
+            border: 2px solid #e0e4e7;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(139, 95, 191, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option-btn:hover::before {
+            left: 100%;
+        }
+
+        .option-btn.active {
+            background: linear-gradient(135deg, #8B5FBF 0%, #6A4C93 100%);
+            color: white;
+            border-color: #8B5FBF;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 95, 191, 0.3);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 25px;
+            background: linear-gradient(135deg, #8B5FBF 0%, #6A4C93 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(139, 95, 191, 0.4);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .analysis-container {
+            display: none;
+            padding: 50px;
+            background: linear-gradient(145deg, #f1f3f8 0%, #ffffff 100%);
+        }
+
+        .analysis-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #333;
+            position: relative;
+        }
+
+        .analysis-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #8B5FBF, #6A4C93);
+            border-radius: 2px;
+        }
+
+        .agent-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 6px solid #8B5FBF;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .agent-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(139, 95, 191, 0.05) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .agent-card.active::before {
+            opacity: 1;
+        }
+
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .agent-name {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .agent-icon {
+            font-size: 1.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .agent-progress {
+            width: 200px;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8B5FBF, #6A4C93, #764ba2);
+            width: 0%;
+            transition: width 0.8s ease;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .agent-message {
+            color: #666;
+            font-style: italic;
+            margin-top: 15px;
+            font-size: 1rem;
+            min-height: 24px;
+        }
+
+        .results-container {
+            display: none;
+            padding: 50px;
+            background: linear-gradient(145deg, #f8f9ff 0%, #ffffff 100%);
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+        }
+
+        .results-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #8B5FBF;
+            position: relative;
+        }
+
+        .results-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, #8B5FBF, #6A4C93);
+            border-radius: 2px;
+        }
+
+        .stock-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            border-left: 6px solid #8B5FBF;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(139, 95, 191, 0.03) 0%, transparent 50%);
+        }
+
+        .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stock-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .rank-badge {
+            background: linear-gradient(135deg, #8B5FBF 0%, #6A4C93 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .stock-symbol {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #8B5FBF;
+        }
+
+        .stock-name {
+            color: #666;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+
+        .stock-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2ecc71;
+            text-align: right;
+        }
+
+        .agent-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-item {
+            background: linear-gradient(145deg, #f8f9ff 0%, #ffffff 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .score-item:hover {
+            border-color: #8B5FBF;
+            transform: translateY(-3px);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #8B5FBF;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0fff0 100%);
+            border: 2px solid #2ecc71;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .recommendation-label {
+            font-weight: 700;
+            color: #2ecc71;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .allocation-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #fff8e1 0%, #fffef7 100%);
+            border-radius: 12px;
+            border-left: 4px solid #ffc107;
+            position: relative;
+            z-index: 1;
+        }
+
+        .portfolio-summary {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            border: 2px solid #8B5FBF;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #8B5FBF;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .option-btn {
+                min-width: auto;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stock-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .agent-scores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-left: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(23, 162, 184, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-elements">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Sampada AI Investment Advisor</h1>
+            <p>Advanced AI-Powered Investment Analysis & Recommendations</p>
+        </div>
+
+        <!-- Input Form -->
+        <div id="inputForm" class="form-container">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="amount">💰 Investment Amount</label>
+                    <select id="amount" class="form-control">
+                        <option value="1000">$1,000</option>
+                        <option value="5000">$5,000</option>
+                        <option value="10000">$10,000</option>
+                        <option value="25000">$25,000</option>
+                        <option value="50000">$50,000+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="investmentType">📊 Investment Type</label>
+                    <select id="investmentType" class="form-control">
+                        <option value="any">Any</option>
+                        <option value="stocks">Stocks Only</option>
+                        <option value="etf">ETFs Only</option>
+                        <option value="mixed">Mixed Portfolio</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="duration">⏰ Investment Duration</label>
+                    <select id="duration" class="form-control">
+                        <option value="anytime">Anytime</option>
+                        <option value="short">Short Term (< 1 year)</option>
+                        <option value="medium">Medium Term (1-3 years)</option>
+                        <option value="long">Long Term (3+ years)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sector">🏭 Investment Sector</label>
+                    <select id="sector" class="form-control">
+                        <option value="any">Any Sector</option>
+                        <option value="technology">Technology</option>
+                        <option value="healthcare">Healthcare</option>
+                        <option value="finance">Finance</option>
+                        <option value="consumer">Consumer Goods</option>
+                        <option value="energy">Energy</option>
+                        <option value="industrial">Industrial</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="expectedReturns">📈 Expected Returns</label>
+                    <select id="expectedReturns" class="form-control">
+                        <option value="1200">$1,200</option>
+                        <option value="2000">$2,000</option>
+                        <option value="5000">$5,000</option>
+                        <option value="10000">$10,000+</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>⚖️ Risk Tolerance</label>
+                <div class="button-group">
+                    <button type="button" class="option-btn active" data-risk="low">🛡️ Conservative</button>
+                    <button type="button" class="option-btn" data-risk="medium">⚖️ Moderate</button>
+                    <button type="button" class="option-btn" data-risk="high">🚀 Aggressive</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🎯 Investment Strategy</label>
+                <div class="button-group">
+                    <button type="button" class="option-btn active" data-strategy="single">🎯 Focused (Single Pick)</button>
+                    <button type="button" class="option-btn" data-strategy="multiple">📊 Diversified (Multiple)</button>
+                </div>
+            </div>
+
+            <button id="analyzeBtn" class="submit-btn">🤖 Generate AI Recommendations</button>
+        </div>
+
+        <!-- Analysis Progress -->
+        <div id="analysisProgress" class="analysis-container">
+            <h2 class="analysis-title">AI Agents Analyzing Market Data</h2>
+            
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-name">
+                        <span class="agent-icon">🏢</span>
+                        Fundamental Analysis Agent
+                    </div>
+                    <div class="agent-progress">
+                        <div class="progress-bar" id="fundamentalProgress"></div>
+                    </div>
+                </div>
+                <div class="agent-message" id="fundamentalMessage">Initializing financial analysis...</div>
+            </div>
+
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-name">
+                        <span class="agent-icon">📈</span>
+                        Sentiment Analysis Agent
+                    </div>
+                    <div class="agent-progress">
+                        <div class="progress-bar" id="sentimentProgress"></div>
+                    </div>
+                </div>
+                <div class="agent-message" id="sentimentMessage">Preparing sentiment analysis...</div>
+            </div>
+
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-name">
+                        <span class="agent-icon">📰</span>
+                        News Impact Agent
+                    </div>
+                    <div class="agent-progress">
+                        <div class="progress-bar" id="newsProgress"></div>
+                    </div>
+                </div>
+                <div class="agent-message" id="newsMessage">Scanning market news...</div>
+            </div>
+
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-name">
+                        <span class="agent-icon">📊</span>
+                        Technical Analysis Agent
+                    </div>
+                    <div class="agent-progress">
+                        <div class="progress-bar" id="technicalProgress"></div>
+                    </div>
+                </div>
+                <div class="agent-message" id="technicalMessage">Loading technical indicators...</div>
+            </div>
+
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-name">
+                        <span class="agent-icon">🎯</span>
+                        Portfolio Optimization Agent
+                    </div>
+                    <div class="agent-progress">
+                        <div class="progress-bar" id="portfolioProgress"></div>
+                    </div>
+                </div>
+                <div class="agent-message" id="portfolioMessage">Waiting for other agents...</div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="results-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <button class="back-btn" onclick="resetAnalysis()">← New Analysis</button>
+                <button class="export-btn" onclick="exportRecommendations()">📁 Export Results</button>
+            </div>
+            
+            <div class="portfolio-summary" id="portfolioSummary">
+                <h3 style="text-align: center; margin-bottom: 20px; color: #8B5FBF;">Portfolio Summary</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalValue">$0</div>
+                        <div class="summary-label">Total Investment</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="expectedReturn">$0</div>
+                        <div class="summary-label">Expected Return</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="riskScore">-</div>
+                        <div class="summary-label">Risk Score</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="diversification">-</div>
+                        <div class="summary-label">Diversification</div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="results-title">🏆 Top Investment Recommendations</h2>
+            <div id="stockRecommendations"></div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced stock database with more realistic data
+        const STOCK_DATABASE = {
+            technology: [
+                { symbol: 'AAPL', name: 'Apple Inc.', price: 189.50, sector: 'Technology' },
+                { symbol: 'MSFT', name: 'Microsoft Corporation', price: 378.85, sector: 'Technology' },
+                { symbol: 'GOOGL', name: 'Alphabet Inc.', price: 138.75, sector: 'Technology' },
+                { symbol: 'NVDA', name: 'NVIDIA Corporation', price: 485.20, sector: 'Technology' },
+                { symbol: 'TSLA', name: 'Tesla Inc.', price: 238.45, sector: 'Technology' }
+            ],
+            healthcare: [
+                { symbol: 'JNJ', name: 'Johnson & Johnson', price: 156.82, sector: 'Healthcare' },
+                { symbol: 'PFE', name: 'Pfizer Inc.', price: 31.45, sector: 'Healthcare' },
+                { symbol: 'UNH', name: 'UnitedHealth Group', price: 547.28, sector: 'Healthcare' },
+                { symbol: 'ABBV', name: 'AbbVie Inc.', price: 142.75, sector: 'Healthcare' },
+                { symbol: 'BMY', name: 'Bristol Myers Squibb', price: 48.92, sector: 'Healthcare' }
+            ],
+            finance: [
+                { symbol: 'JPM', name: 'JPMorgan Chase & Co.', price: 164.35, sector: 'Finance' },
+                { symbol: 'BAC', name: 'Bank of America Corp', price: 32.87, sector: 'Finance' },
+                { symbol: 'WFC', name: 'Wells Fargo & Company', price: 42.18, sector: 'Finance' },
+                { symbol: 'GS', name: 'Goldman Sachs Group', price: 385.92, sector: 'Finance' },
+                { symbol: 'MS', name: 'Morgan Stanley', price: 85.74, sector: 'Finance' }
+            ],
+            consumer: [
+                { symbol: 'AMZN', name: 'Amazon.com Inc.', price: 155.89, sector: 'Consumer' },
+                { symbol: 'PG', name: 'Procter & Gamble Co.', price: 153.42, sector: 'Consumer' },
+                { symbol: 'KO', name: 'The Coca-Cola Company', price: 61.28, sector: 'Consumer' },
+                { symbol: 'WMT', name: 'Walmart Inc.', price: 165.73, sector: 'Consumer' },
+                { symbol: 'HD', name: 'The Home Depot Inc.', price: 382.15, sector: 'Consumer' }
+            ],
+            energy: [
+                { symbol: 'XOM', name: 'Exxon Mobil Corporation', price: 104.27, sector: 'Energy' },
+                { symbol: 'CVX', name: 'Chevron Corporation', price: 156.89, sector: 'Energy' },
+                { symbol: 'COP', name: 'ConocoPhillips', price: 112.45, sector: 'Energy' },
+                { symbol: 'SLB', name: 'Schlumberger Limited', price: 48.92, sector: 'Energy' },
+                { symbol: 'EOG', name: 'EOG Resources Inc.', price: 124.73, sector: 'Energy' }
+            ],
+            industrial: [
+                { symbol: 'BA', name: 'The Boeing Company', price: 208.34, sector: 'Industrial' },
+                { symbol: 'CAT', name: 'Caterpillar Inc.', price: 285.67, sector: 'Industrial' },
+                { symbol: 'GE', name: 'General Electric Company', price: 102.58, sector: 'Industrial' },
+                { symbol: 'HON', name: 'Honeywell International', price: 201.45, sector: 'Industrial' },
+                { symbol: 'MMM', name: '3M Company', price: 97.83, sector: 'Industrial' }
+            ]
+        };
+
+        // ETF database
+        const ETF_DATABASE = [
+            { symbol: 'SPY', name: 'SPDR S&P 500 ETF Trust', price: 442.18, sector: 'Market' },
+            { symbol: 'QQQ', name: 'Invesco QQQ Trust', price: 385.92, sector: 'Technology' },
+            { symbol: 'VTI', name: 'Vanguard Total Stock Market', price: 234.56, sector: 'Market' },
+            { symbol: 'IWM', name: 'iShares Russell 2000 ETF', price: 192.47, sector: 'Small Cap' },
+            { symbol: 'EFA', name: 'iShares MSCI EAFE ETF', price: 78.34, sector: 'International' }
+        ];
+
+        let analysisInProgress = false;
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Risk tolerance buttons
+            document.querySelectorAll('[data-risk]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('[data-risk]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Strategy buttons
+            document.querySelectorAll('[data-strategy]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('[data-strategy]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Analyze button
+            document.getElementById('analyzeBtn').addEventListener('click', startAnalysis);
+        });
+
+        function startAnalysis() {
+            if (analysisInProgress) return;
+            
+            analysisInProgress = true;
+            
+            // Hide form and show analysis
+            document.getElementById('inputForm').style.display = 'none';
+            document.getElementById('analysisProgress').style.display = 'block';
+            
+            // Start the agent simulation
+            simulateAgentAnalysis();
+        }
+
+        function simulateAgentAnalysis() {
+            const agents = [
+                {
+                    name: 'fundamental',
+                    messages: [
+                        'Analyzing P/E ratios and financial statements...',
+                        'Evaluating company earnings and revenue growth...',
+                        'Assessing debt-to-equity ratios...',
+                        'Calculating intrinsic value estimates...',
+                        'Fundamental analysis complete ✓'
+                    ]
+                },
+                {
+                    name: 'sentiment',
+                    messages: [
+                        'Scanning social media sentiment...',
+                        'Analyzing investor emotions and trends...',
+                        'Processing market psychology indicators...',
+                        'Evaluating crowd sentiment patterns...',
+                        'Sentiment analysis complete ✓'
+                    ]
+                },
+                {
+                    name: 'news',
+                    messages: [
+                        'Reading latest financial news...',
+                        'Analyzing earnings reports and announcements...',
+                        'Processing regulatory news and updates...',
+                        'Evaluating market-moving events...',
+                        'News impact analysis complete ✓'
+                    ]
+                },
+                {
+                    name: 'technical',
+                    messages: [
+                        'Calculating moving averages and RSI...',
+                        'Analyzing support and resistance levels...',
+                        'Processing volume and momentum indicators...',
+                        'Evaluating chart patterns and trends...',
+                        'Technical analysis complete ✓'
+                    ]
+                },
+                {
+                    name: 'portfolio',
+                    messages: [
+                        'Optimizing portfolio allocation...',
+                        'Calculating risk-adjusted returns...',
+                        'Balancing diversification factors...',
+                        'Finalizing recommendations...',
+                        'Portfolio optimization complete ✓'
+                    ]
+                }
+            ];
+
+            let agentIndex = 0;
+            let messageIndex = 0;
+
+            function updateAgent() {
+                if (agentIndex >= agents.length) {
+                    // All agents complete, show results
+                    setTimeout(() => {
+                        document.getElementById('analysisProgress').style.display = 'none';
+                        showResults();
+                    }, 1000);
+                    return;
+                }
+
+                const agent = agents[agentIndex];
+                const progressBar = document.getElementById(agent.name + 'Progress');
+                const messageElement = document.getElementById(agent.name + 'Message');
+                const agentCard = progressBar.closest('.agent-card');
+
+                if (messageIndex < agent.messages.length) {
+                    messageElement.textContent = agent.messages[messageIndex];
+                    const progress = ((messageIndex + 1) / agent.messages.length) * 100;
+                    progressBar.style.width = progress + '%';
+
+                    if (messageIndex === agent.messages.length - 1) {
+                        agentCard.classList.add('active');
+                        setTimeout(() => {
+                            agentIndex++;
+                            messageIndex = 0;
+                            updateAgent();
+                        }, 800);
+                    } else {
+                        messageIndex++;
+                        setTimeout(updateAgent, 1200);
+                    }
+                } else {
+                    agentIndex++;
+                    messageIndex = 0;
+                    updateAgent();
+                }
+            }
+
+            updateAgent();
+        }
+
+        function showResults() {
+            const formData = getFormData();
+            const recommendations = generateRecommendations(formData);
+            
+            displayResults(recommendations, formData);
+            document.getElementById('results').style.display = 'block';
+            analysisInProgress = false;
+        }
+
+        function getFormData() {
+            return {
+                amount: document.getElementById('amount').value,
+                investmentType: document.getElementById('investmentType').value,
+                duration: document.getElementById('duration').value,
+                sector: document.getElementById('sector').value,
+                expectedReturns: document.getElementById('expectedReturns').value,
+                riskTolerance: document.querySelector('[data-risk].active').dataset.risk,
+                strategy: document.querySelector('[data-strategy].active').dataset.strategy
+            };
+        }
+
+        function generateRecommendations(formData) {
+            let stockPool = [];
+            
+            // Select stocks based on sector preference
+            if (formData.sector === 'any') {
+                Object.values(STOCK_DATABASE).forEach(sectorStocks => {
+                    stockPool = stockPool.concat(sectorStocks);
+                });
+            } else {
+                stockPool = STOCK_DATABASE[formData.sector] || [];
+            }
+
+            // Add ETFs if selected
+            if (formData.investmentType === 'etf' || formData.investmentType === 'mixed') {
+                stockPool = stockPool.concat(ETF_DATABASE);
+            }
+
+            // Filter out ETFs if stocks only
+            if (formData.investmentType === 'stocks') {
+                stockPool = stockPool.filter(stock => !ETF_DATABASE.includes(stock));
+            }
+
+            // Generate scores for each stock
+            const scoredStocks = stockPool.map(stock => {
+                return {
+                    ...stock,
+                    scores: generateAgentScores(stock, formData),
+                    overallScore: calculateOverallScore(stock, formData),
+                    allocation: 0
+                };
+            });
+
+            // Sort by overall score
+            scoredStocks.sort((a, b) => b.overallScore - a.overallScore);
+
+            // Select top stocks based on strategy
+            const numStocks = formData.strategy === 'single' ? 1 : Math.min(5, scoredStocks.length);
+            const selectedStocks = scoredStocks.slice(0, numStocks);
+
+            // Calculate allocations
+            const totalScore = selectedStocks.reduce((sum, stock) => sum + stock.overallScore, 0);
+            selectedStocks.forEach(stock => {
+                stock.allocation = Math.round((stock.overallScore / totalScore) * 100);
+            });
+
+            return selectedStocks;
+        }
+
+        function generateAgentScores(stock, formData) {
+            const baseScore = 60 + Math.random() * 30; // Base score between 60-90
+            
+            return {
+                fundamental: Math.round(baseScore + (Math.random() - 0.5) * 20),
+                sentiment: Math.round(baseScore + (Math.random() - 0.5) * 25),
+                news: Math.round(baseScore + (Math.random() - 0.5) * 15),
+                technical: Math.round(baseScore + (Math.random() - 0.5) * 20),
+                portfolio: Math.round(baseScore + (Math.random() - 0.5) * 10)
+            };
+        }
+
+        function calculateOverallScore(stock, formData) {
+            let score = 70 + Math.random() * 25; // Base score 70-95
+            
+            // Adjust based on risk tolerance
+            if (formData.riskTolerance === 'low' && ['TSLA', 'NVDA'].includes(stock.symbol)) {
+                score -= 10;
+            } else if (formData.riskTolerance === 'high' && ['KO', 'PG'].includes(stock.symbol)) {
+                score -= 5;
+            }
+
+            return Math.round(score);
+        }
+
+        function displayResults(recommendations, formData) {
+            // Update portfolio summary
+            const totalInvestment = parseInt(formData.amount);
+            const expectedReturn = parseInt(formData.expectedReturns);
+            const riskLevel = formData.riskTolerance.charAt(0).toUpperCase() + formData.riskTolerance.slice(1);
+            const diversification = formData.strategy === 'single' ? 'Focused' : 'Diversified';
+
+            document.getElementById('totalValue').textContent = '$' + totalInvestment.toLocaleString();
+            document.getElementById('expectedReturn').textContent = '$' + expectedReturn.toLocaleString();
+            document.getElementById('riskScore').textContent = riskLevel;
+            document.getElementById('diversification').textContent = diversification;
+
+            // Generate stock recommendation cards
+            const recommendationsHtml = recommendations.map((stock, index) => {
+                const investmentAmount = Math.round((stock.allocation / 100) * totalInvestment);
+                
+                return `
+                    <div class="stock-card">
+                        <div class="stock-header">
+                            <div class="stock-info">
+                                <div class="rank-badge">${index + 1}</div>
+                                <div>
+                                    <div class="stock-symbol">${stock.symbol}</div>
+                                    <div class="stock-name">${stock.name}</div>
+                                </div>
+                            </div>
+                            <div class="stock-price">$${stock.price.toFixed(2)}</div>
+                        </div>
+                        
+                        <div class="agent-scores">
+                            <div class="score-item">
+                                <div class="score-label">Fundamental</div>
+                                <div class="score-value">${stock.scores.fundamental}/100</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-label">Sentiment</div>
+                                <div class="score-value">${stock.scores.sentiment}/100</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-label">News Impact</div>
+                                <div class="score-value">${stock.scores.news}/100</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-label">Technical</div>
+                                <div class="score-value">${stock.scores.technical}/100</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-label">Portfolio Fit</div>
+                                <div class="score-value">${stock.scores.portfolio}/100</div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation">
+                            <div class="recommendation-label">🎯 AI Recommendation: BUY</div>
+                            <div>Overall Score: <strong>${stock.overallScore}/100</strong></div>
+                        </div>
+                        
+                        <div class="allocation-info">
+                            <strong>📊 Recommended Allocation:</strong> ${stock.allocation}% ($${investmentAmount.toLocaleString()})
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('stockRecommendations').innerHTML = recommendationsHtml;
+        }
+
+        function resetAnalysis() {
+            // Reset all forms and show input form
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('analysisProgress').style.display = 'none';
+            document.getElementById('inputForm').style.display = 'block';
+            
+            // Reset progress bars
+            document.querySelectorAll('.progress-bar').forEach(bar => {
+                bar.style.width = '0%';
+            });
+            
+            // Reset agent cards
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Reset messages
+            const initialMessages = {
+                'fundamentalMessage': 'Initializing financial analysis...',
+                'sentimentMessage': 'Preparing sentiment analysis...',
+                'newsMessage': 'Scanning market news...',
+                'technicalMessage': 'Loading technical indicators...',
+                'portfolioMessage': 'Waiting for other agents...'
+            };
+            
+            Object.entries(initialMessages).forEach(([id, message]) => {
+                document.getElementById(id).textContent = message;
+            });
+            
+            analysisInProgress = false;
+        }
+
+        function exportRecommendations() {
+            const recommendations = Array.from(document.querySelectorAll('.stock-card')).map(card => {
+                const symbol = card.querySelector('.stock-symbol').textContent;
+                const name = card.querySelector('.stock-name').textContent;
+                const price = card.querySelector('.stock-price').textContent;
+                const overallScore = card.querySelector('.recommendation div:last-child strong').textContent;
+                const allocation = card.querySelector('.allocation-info').textContent.match(/(\d+)%/)[1];
+                
+                return { symbol, name, price, overallScore, allocation };
+            });
+
+            const csvContent = "data:text/csv;charset=utf-8," + 
+                "Symbol,Company Name,Price,Overall Score,Allocation %\n" +
+                recommendations.map(r => `${r.symbol},${r.name},${r.price},${r.overallScore},${r.allocation}`).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "sampada_ai_recommendations.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

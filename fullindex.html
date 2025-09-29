@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sampada - Your Financial Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .mobile-container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 414px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            min-width: 60px;
+        }
+
+        .nav-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            padding: 20px;
+            padding-bottom: 100px;
+            min-height: calc(100vh - 120px);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Stock Analysis Section */
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stock-search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+
+        .search-btn {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .agent-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .agent-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .agent-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .agent-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .stock-result {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        /* Credit Card Section */
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .spending-analysis {
+            display: none;
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .spending-category {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .category-bar {
+            width: 60%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .category-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+        }
+
+        .credit-card-preview {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-chip {
+            width: 30px;
+            height: 24px;
+            background: #ffd700;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .card-number {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        /* Game Section */
+        .coin-info {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        .coin-balance {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .subscription-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .subscription-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+        }
+
+        .subscription-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .subscription-card.popular {
+            border-color: #ffd700;
+            background: linear-gradient(135deg, #fff9c4, #ffeaa7);
+        }
+
+        .subscription-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .subscription-coins {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .subscription-price {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .mystery-boxes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .mystery-box {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #e17055, #fdcb6e);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+
+        .mystery-box:hover {
+            transform: scale(1.05);
+        }
+
+        .mystery-box.opened {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        }
+
+        .mystery-box.disabled {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .box-label {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .box-price {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .box-content {
+            display: none;
+            text-align: center;
+            color: white;
+        }
+
+        .box-content.show {
+            display: block;
+        }
+
+        .portfolio-section {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .buy-stock-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .buy-stock-btn:hover {
+            background: #218838;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes coinEarn {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .coin-earn {
+            animation: coinEarn 0.5s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 414px) {
+            .mobile-container {
+                max-width: 100%;
+            }
+            
+            .bottom-nav {
+                width: 100%;
+                left: 0;
+                transform: none;
+            }
+        }
+
+        /* Success States */
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .points-earned {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            z-index: 2000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Sampada</h1>
+            <p>Your Complete Financial Companion</p>
+        </div>
+
+        <!-- Notification -->
+        <div id="notification" class="notification"></div>
+
+        <!-- Stock Analysis Section -->
+        <div id="stocks" class="content-section active">
+            <div class="feature-card">
+                <div class="feature-title">
+                    <span>📈</span>
+                    AI Stock Analysis
+                </div>
+                
+                <div class="stock-search">
+                    <input type="text" class="search-input" placeholder="Enter stock symbol (e.g., AAPL)" id="stockInput">
+                    <button class="search-btn" onclick="analyzeStock()">Analyze</button>
+                </div>
+
+                <div class="agents-grid">
+                    <div class="agent-card" data-agent="fundamental" onclick="selectAgent(this)">
+                        <div class="agent-icon">🏢</div>
+                        <div class="agent-name">Fundamental</div>
+                    </div>
+                    <div class="agent-card" data-agent="sentiment" onclick="selectAgent(this)">
+                        <div class="agent-icon">😊</div>
+                        <div class="agent-name">Sentiment</div>
+                    </div>
+                    <div class="agent-card" data-agent="news" onclick="selectAgent(this)">
+                        <div class="agent-icon">📰</div>
+                        <div class="agent-name">News</div>
+                    </div>
+                    <div class="agent-card" data-agent="technical" onclick="selectAgent(this)">
+                        <div class="agent-icon">📊</div>
+                        <div class="agent-name">Technical</div>
+                    </div>
+                </div>
+
+                <div id="stockResult" class="stock-result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Credit Card Section -->
+        <div id="credit" class="content-section">
+            <div class="feature-card">
+                <div class="feature-title">
+                    <span>💳</span>
+                    Custom Credit Card
+                </div>
+                
+                <div class="upload-area" onclick="uploadStatement()">
+                    <div class="upload-icon">📄</div>
+                    <h3>Upload Bank Statement</h3>
+                    <p>Upload your spending PDF or images</p>
+                    <p style="font-size: 0.8rem; color: #666; margin-top: 10px;">No bank details required - just transactions</p>
+                </div>
+
+                <div id="spendingAnalysis" class="spending-analysis">
+                    <h3 style="margin-bottom: 20px;">Your Spending Analysis</h3>
+                    
+                    <div class="spending-category">
+                        <div>
+                            <div style="font-weight: 600;">Food & Dining</div>
+                            <div style="font-size: 0.9rem; color: #666;">$500/month</div>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-fill" style="width: 33%;"></div>
+                        </div>
+                        <div style="font-weight: 600; color: #667eea;">33%</div>
+                    </div>
+
+                    <div class="spending-category">
+                        <div>
+                            <div style="font-weight: 600;">Rent & Housing</div>
+                            <div style="font-size: 0.9rem; color: #666;">$1500/month</div>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-fill" style="width: 60%;"></div>
+                        </div>
+                        <div style="font-weight: 600; color: #667eea;">60%</div>
+                    </div>
+
+                    <div class="spending-category">
+                        <div>
+                            <div style="font-weight: 600;">Insurance</div>
+                            <div style="font-size: 0.9rem; color: #666;">$250/month</div>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-fill" style="width: 17%;"></div>
+                        </div>
+                        <div style="font-weight: 600; color: #667eea;">17%</div>
+                    </div>
+
+                    <div class="spending-category">
+                        <div>
+                            <div style="font-weight: 600;">Entertainment</div>
+                            <div style="font-size: 0.9rem; color: #666;">$75/month</div>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-fill" style="width: 5%;"></div>
+                        </div>
+                        <div style="font-weight: 600; color: #667eea;">5%</div>
+                    </div>
+
+                    <div class="spending-category">
+                        <div>
+                            <div style="font-weight: 600;">Gas & Transport</div>
+                            <div style="font-size: 0.9rem; color: #666;">$150/month</div>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-fill" style="width: 10%;"></div>
+                        </div>
+                        <div style="font-weight: 600; color: #667eea;">10%</div>
+                    </div>
+
+                    <div class="credit-card-preview">
+                        <div class="card-chip"></div>
+                        <div class="card-number">•••• •••• •••• 1234</div>
+                        <div class="card-details">
+                            <div>
+                                <div>SAMPADA REWARDS</div>
+                                <div>Custom Card</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div>POINTS: 2,450</div>
+                                <div>12/28</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="points-earned">
+                        🎉 Earn 2x points on Food, 1.5x on Entertainment!
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 12px; margin-top: 15px;">
+                        <h4 style="margin-bottom: 10px;">Your Custom Rewards:</h4>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>🍔 Food Purchases</span>
+                            <span style="font-weight: 600; color: #667eea;">2x Points</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>🎬 Entertainment</span>
+                            <span style="font-weight: 600; color: #667eea;">1.5x Points</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>⛽ Gas Stations</span>
+                            <span style="font-weight: 600; color: #667eea;">1.5x Points</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>🛒 Other Purchases</span>
+                            <span style="font-weight: 600; color: #667eea;">1x Points</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Section -->
+        <div id="game" class="content-section">
+            <div class="feature-card">
+                <div class="feature-title">
+                    <span>🎮</span>
+                    Mystery Boxes & Rewards
+                </div>
+
+                <div class="coin-info">
+                    <div>🪙 Your Coins</div>
+                    <div class="coin-balance" id="coinBalance">0</div>
+                    <div style="font-size: 0.9rem; opacity: 0.8;">Earn coins with subscriptions!</div>
+                </div>
+
+                <div class="subscription-cards">
+                    <div class="subscription-card" onclick="purchaseSubscription('monthly')">
+                        <div class="subscription-title">Monthly</div>
+                        <div class="subscription-coins">30 🪙</div>
+                        <div class="subscription-price">$9.99</div>
+                    </div>
+                    <div class="subscription-card popular" onclick="purchaseSubscription('yearly')">
+                        <div class="subscription-title">Yearly ⭐</div>
+                        <div class="subscription-coins">500 🪙</div>
+                        <div class="subscription-price">$99.99</div>
+                        <div style="font-size: 0.8rem; color: #e67e22; font-weight: 600; margin-top: 5px;">Best Value!</div>
+                    </div>
+                </div>
+
+                <div style="background: white; border-radius: 12px; padding: 15px; margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 10px;">🎁 Mystery Box Contents</h4>
+                    <div style="font-size: 0.9rem; color: #666; line-height: 1.5;">
+                        Each box costs <strong>30 coins</strong> and contains:
+                        <br>• Stock shares (AAPL, GOOGL, TSLA, etc.)
+                        <br>• Gift cards ($5-$50 value)
+                        <br>• Bonus coins (10-100 coins)
+                        <br>• Special rewards & surprises!
+                    </div>
+                </div>
+
+                <div class="mystery-boxes" id="mysteryBoxes">
+                    <div class="mystery-box" data-box="1" onclick="openBox(this)">
+                        <div class="box-label">Box 1</div>
+                        <div class="box-price">30 🪙</div>
+                        <div class="box-content">
+                            <div>🎁</div>
+                            <div id="box1-content"></div>
+                        </div>
+                    </div>
+
+                    <div class="mystery-box" data-box="2" onclick="openBox(this)">
+                        <div class="box-label">Box 2</div>
+                        <div class="box-price">30 🪙</div>
+                        <div class="box-content">
+                            <div>🎁</div>
+                            <div id="box2-content"></div>
+                        </div>
+                    </div>
+
+                    <div class="mystery-box" data-box="3" onclick="openBox(this)">
+                        <div class="box-label">Box 3</div>
+                        <div class="box-price">30 🪙</div>
+                        <div class="box-content">
+                            <div>🎁</div>
+                            <div id="box3-content"></div>
+                        </div>
+                    </div>
+
+                    <div class="mystery-box" data-box="4" onclick="openBox(this)">
+                        <div class="box-label">Box 4</div>
+                        <div class="box-price">30 🪙</div>
+                        <div class="box-content">
+                            <div>🎁</div>
+                            <div id="box4-content"></div>
+                        </div>
+                    </div>
+
+                    <div class="mystery-box" data-box="5" onclick="openBox(this)">
+                        <div class="box-label">Box 5</div>
+                        <div class="box-price">30 🪙</div>
+                        <div class="box-content">
+                            <div>🎁</div>
+                            <div id="box5-content"></div>
+                        </div>
+                    </div>
+
+                    <div class="mystery-box" data-box="6" onclick="openBox(this)">
+                        <div class="box-label">Box 6</div>
+                        <div class="box-price">30 🪙</div>
+                        <div class="box-content">
+                            <div>🎁</div>
+                            <div id="box6-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="portfolio-section">
+                    <h4 style="margin-bottom: 15px;">Your Portfolio & Rewards</h4>
+                    <div id="portfolioDisplay">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0e0e0;">
+                            <div>
+                                <div style="font-weight: 600;">No rewards yet</div>
+                                <div style="font-size: 0.9rem; color: #666;">Open mystery boxes to get started!</div>
+                            </div>
+                            <div style="font-weight: 600; color: #667eea;">$0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('stocks')">
+                <div class="nav-icon">📈</div>
+                <div class="nav-label">Stocks</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('credit')">
+                <div class="nav-icon">💳</div>
+                <div class="nav-label">Credit</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('game')">
+                <div class="nav-icon">🎮</div>
+                <div class="nav-label">Rewards</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedAgents = [];
+        let coinBalance = 0;
+        let userPortfolio = [];
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        // Agent selection
+        function selectAgent(element) {
+            element.classList.toggle('active');
+            const agent = element.dataset.agent;
+            
+            if (selectedAgents.includes(agent)) {
+                selectedAgents = selectedAgents.filter(a => a !== agent);
+            } else {
+                selectedAgents.push(agent);
+            }
+        }
+
+        // Stock analysis with buy option
+        function analyzeStock() {
+            const stockSymbol = document.getElementById('stockInput').value.toUpperCase();
+            const resultDiv = document.getElementById('stockResult');
+            
+            if (!stockSymbol) {
+                alert('Please enter a stock symbol');
+                return;
+            }
+
+            if (selectedAgents.length === 0) {
+                alert('Please select at least one analysis agent');
+                return;
+            }
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="loading"></div> Analyzing ' + stockSymbol + '...';
+
+            setTimeout(() => {
+                let analysis = `<h3>Analysis for ${stockSymbol}</h3>`;
+                
+                selectedAgents.forEach(agent => {
+                    switch(agent) {
+                        case 'fundamental':
+                            analysis += `
+                                <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px;">
+                                    <h4>🏢 Fundamental Analysis</h4>
+                                    <p>P/E Ratio: 24.5 | Strong revenue growth | Solid balance sheet</p>
+                                    <p style="color: #28a745; font-weight: 600;">Recommendation: BUY</p>
+                                </div>
+                            `;
+                            break;
+                        case 'sentiment':
+                            analysis += `
+                                <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px;">
+                                    <h4>😊 Sentiment Analysis</h4>
+                                    <p>Social media sentiment: 78% positive | Analyst ratings: 85% bullish</p>
+                                    color: #28a745; font-weight: 600;">Sentiment: POSITIVE</p>
+                                </div>
+                            `;
+                            break;
+                        case 'news':
+                            analysis += `
+                                <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px;">
+                                    <h4>📰 News Analysis</h4>
+                                    <p>Recent positive earnings report | New product launch announced | Market expansion plans</p>
+                                    <p style="color: #28a745; font-weight: 600;">News Impact: BULLISH</p>
+                                </div>
+                            `;
+                            break;
+                        case 'technical':
+                            analysis += `
+                                <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px;">
+                                    <h4>📊 Technical Analysis</h4>
+                                    <p>RSI: 45 (Neutral) | Moving averages trending up | Support at $150</p>
+                                    <p style="color: #667eea; font-weight: 600;">Technical: HOLD/BUY</p>
+                                </div>
+                            `;
+                            break;
+                    }
+                });
+
+                // Add buy stock option
+                analysis += `
+                    <div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                        <p style="margin-bottom: 10px; font-weight: 600;">Current Price: $165.42</p>
+                        <input type="number" id="shareQuantity" placeholder="Shares to buy" 
+                               style="padding: 8px; margin: 0 10px; border: 1px solid #ddd; border-radius: 4px; width: 100px;">
+                        <button class="buy-stock-btn" onclick="buyStock('${stockSymbol}')">Buy Stock</button>
+                    </div>
+                `;
+
+                resultDiv.innerHTML = analysis;
+                resultDiv.classList.add('fade-in');
+            }, 2000);
+        }
+
+        // Buy stock function
+        function buyStock(symbol) {
+            const quantity = parseInt(document.getElementById('shareQuantity').value);
+            const price = 165.42; // Mock price
+            
+            if (!quantity || quantity <= 0) {
+                alert('Please enter a valid number of shares');
+                return;
+            }
+
+            const totalCost = quantity * price;
+            const stockPurchase = {
+                symbol: symbol,
+                quantity: quantity,
+                price: price,
+                totalValue: totalCost,
+                date: new Date().toLocaleDateString()
+            };
+
+            userPortfolio.push(stockPurchase);
+            updatePortfolioDisplay();
+            
+            showNotification(`Successfully bought ${quantity} shares of ${symbol} for $${totalCost.toFixed(2)}!`);
+        }
+
+        // Upload statement function
+        function uploadStatement() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.pdf,.jpg,.jpeg,.png';
+            input.multiple = true;
+            
+            input.onchange = function(e) {
+                if (e.target.files.length > 0) {
+                    showNotification('Files uploaded successfully! Analyzing spending patterns...');
+                    
+                    setTimeout(() => {
+                        document.getElementById('spendingAnalysis').style.display = 'block';
+                        document.getElementById('spendingAnalysis').classList.add('fade-in');
+                        showNotification('Custom credit card ready! Earn 2x points on your top spending categories.');
+                    }, 3000);
+                }
+            };
+            
+            input.click();
+        }
+
+        // Purchase subscription
+        function purchaseSubscription(type) {
+            let coins = 0;
+            let price = '';
+            
+            if (type === 'monthly') {
+                coins = 30;
+                price = '$9.99';
+            } else if (type === 'yearly') {
+                coins = 500;
+                price = '$99.99';
+            }
+
+            if (confirm(`Purchase ${type} subscription for ${price}?\nYou'll receive ${coins} coins instantly!`)) {
+                coinBalance += coins;
+                updateCoinBalance();
+                showNotification(`🎉 Subscription purchased! ${coins} coins added to your account!`);
+                
+                // Enable mystery boxes
+                updateMysteryBoxes();
+            }
+        }
+
+        // Update coin balance display
+        function updateCoinBalance() {
+            const balanceElement = document.getElementById('coinBalance');
+            balanceElement.textContent = coinBalance;
+            balanceElement.classList.add('coin-earn');
+            
+            setTimeout(() => {
+                balanceElement.classList.remove('coin-earn');
+            }, 500);
+        }
+
+        // Update mystery boxes based on coin balance
+        function updateMysteryBoxes() {
+            const boxes = document.querySelectorAll('.mystery-box');
+            boxes.forEach(box => {
+                if (coinBalance >= 30 && !box.classList.contains('opened')) {
+                    box.classList.remove('disabled');
+                } else if (coinBalance < 30 && !box.classList.contains('opened')) {
+                    box.classList.add('disabled');
+                }
+            });
+        }
+
+        // Open mystery box
+        function openBox(boxElement) {
+            if (boxElement.classList.contains('disabled') || boxElement.classList.contains('opened')) {
+                return;
+            }
+
+            if (coinBalance < 30) {
+                alert('Not enough coins! Purchase a subscription to earn coins.');
+                return;
+            }
+
+            coinBalance -= 30;
+            updateCoinBalance();
+            
+            boxElement.classList.add('opened');
+            boxElement.style.pointerEvents = 'none';
+
+            // Generate random reward
+            const rewards = [
+                { type: 'stock', value: 'AAPL Share (1)', displayValue: '$165.42', portfolioValue: 165.42 },
+                { type: 'stock', value: 'GOOGL Share (1)', displayValue: '$135.20', portfolioValue: 135.20 },
+                { type: 'stock', value: 'TSLA Share (1)', displayValue: '$248.85', portfolioValue: 248.85 },
+                { type: 'gift', value: 'Amazon Gift Card', displayValue: '$25.00', portfolioValue: 25.00 },
+                { type: 'gift', value: 'Netflix Gift Card', displayValue: '$15.00', portfolioValue: 15.00 },
+            ];
+
+            const randomReward = rewards[Math.floor(Math.random() * rewards.length)];
+            const boxNumber = boxElement.dataset.box;
+            const contentElement = document.getElementById(`box${boxNumber}-content`);
+            
+            // Hide box label and price, show content
+            boxElement.querySelector('.box-label').style.display = 'none';
+            boxElement.querySelector('.box-price').style.display = 'none';
+            boxElement.querySelector('.box-content').classList.add('show');
+            
+            contentElement.innerHTML = `
+                <div style="font-size: 0.8rem; font-weight: 600;">${randomReward.value}</div>
+                <div style="font-size: 0.7rem; margin-top: 5px;">${randomReward.displayValue}</div>
+            `;
+
+            // Add to portfolio
+            if (randomReward.type === 'coins') {
+                coinBalance += 50;
+                updateCoinBalance();
+                showNotification('🪙 50 bonus coins earned!');
+            } else {
+                const portfolioItem = {
+                    symbol: randomReward.value,
+                    quantity: 1,
+                    price: randomReward.portfolioValue,
+                    totalValue: randomReward.portfolioValue,
+                    date: new Date().toLocaleDateString(),
+                    type: randomReward.type
+                };
+                userPortfolio.push(portfolioItem);
+                updatePortfolioDisplay();
+                showNotification(`🎁 ${randomReward.value} added to your portfolio!`);
+            }
+
+            updateMysteryBoxes();
+        }
+
+        // Update portfolio display
+        function updatePortfolioDisplay() {
+            const portfolioDiv = document.getElementById('portfolioDisplay');
+            
+            if (userPortfolio.length === 0) {
+                portfolioDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0e0e0;">
+                        <div>
+                            <div style="font-weight: 600;">No rewards yet</div>
+                            <div style="font-size: 0.9rem; color: #666;">Open mystery boxes to get started!</div>
+                        </div>
+                        <div style="font-weight: 600; color: #667eea;">$0.00</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let totalValue = 0;
+            let portfolioHTML = '';
+
+            userPortfolio.forEach((item, index) => {
+                totalValue += item.totalValue;
+                const icon = item.type === 'stock' ? '📈' : item.type === 'gift' ? '🎁' : '🪙';
+                
+                portfolioHTML += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0e0e0;">
+                        <div>
+                            <div style="font-weight: 600;">${icon} ${item.symbol}</div>
+                            <div style="font-size: 0.9rem; color: #666;">Acquired: ${item.date}</div>
+                        </div>
+                        <div style="font-weight: 600; color: #667eea;">$${item.totalValue.toFixed(2)}</div>
+                    </div>
+                `;
+            });
+
+            portfolioHTML += `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; font-weight: 700; font-size: 1.1rem; border-top: 2px solid #667eea; margin-top: 10px;">
+                    <div>Total Portfolio Value</div>
+                    <div style="color: #28a745;">$${totalValue.toFixed(2)}</div>
+                </div>
+            `;
+
+            portfolioDiv.innerHTML = portfolioHTML;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize app
+        function initializeApp() {
+            updateCoinBalance();
+            updateMysteryBoxes();
+            updatePortfolioDisplay();
+            
+            // Add some demo functionality
+            document.getElementById('stockInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    analyzeStock();
+                }
+            });
+        }
+
+        // Start the app when page loads
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        // Add some demo portfolio items for testing (remove in production)
+        setTimeout(() => {
+            // This can be removed - just for demo purposes
+        }, 1000);
+    </script>
+</body>
+</html>
